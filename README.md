@@ -8,6 +8,10 @@ Each category has its own folder inside `images/`:
 
 | Folder | Shown on the site as |
 |---|---|
+| `images/concerts/` | Live concerts |
+| `images/vehicles/` | Machines |
+| `images/portraits/` | Faces |
+| `images/landscapes/` | Wide open |
 | `images/star-trails/` | Star trails |
 | `images/sunsets/` | Burning horizon |
 | `images/blooms/` | Jacaranda |
@@ -48,3 +52,7 @@ The **Videos** section shows everything in the `videos/` folder, plus any links 
 ```
 
 Links to other sites (such as Instagram reels) open in a new tab instead of playing on the page.
+
+## Landing photo
+
+The big photo on the landing screen is `images/hero.jpg`. Replace that file (keep the name) to change it. A wide photo, about 2000 px across, works best.

@@ -19,13 +19,13 @@
   #cursor { position:fixed; z-index:100; width:26px; height:26px; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%);
     background:radial-gradient(circle at 35% 35%, #fff, var(--moon) 55%, #b89a4a); box-shadow:0 0 30px 8px rgba(255,233,168,.55); mix-blend-mode:screen; transition:width .2s,height .2s; }
   #cursor.big { width:80px; height:80px; }
-  header { position:fixed; top:0; left:0; right:0; z-index:40; display:flex; justify-content:space-between; padding:22px 4vw; mix-blend-mode:difference; }
+  header { position:fixed; top:0; left:0; right:0; z-index:40; display:flex; justify-content:space-between; padding:22px 4vw; text-shadow:0 1px 12px rgba(0,0,0,.6); }
   header a { text-decoration:none; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; margin-left:26px; }
   header .logo { margin:0; font-weight:700; }
   main { position:relative; z-index:10; }
 
   /* HERO */
-  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:0 4vw; position:relative; }
+  .hero { min-height:72vh; display:flex; flex-direction:column; justify-content:center; padding:9vh 4vw 0; position:relative; }
   .hero .tag { letter-spacing:.35em; text-transform:uppercase; font-size:.75rem; color:var(--ice); margin-bottom:2vh; }
   .glitch { font-size:clamp(4.5rem,21vw,20rem); font-weight:900; letter-spacing:-.06em; line-height:.8; position:relative; display:inline-block; text-transform:uppercase; }
   .glitch::before, .glitch::after { content:attr(data-t); position:absolute; inset:0; overflow:hidden; }
@@ -35,7 +35,7 @@
   @keyframes g2 { 0%,84%,100%{clip-path:inset(65% 0 0 0);transform:translate(3px,0)} 86%{clip-path:inset(10% 0 70% 0);transform:translate(16px,0)} 92%{clip-path:inset(40% 0 30% 0);transform:translate(-12px,3px)} }
   .hero h2 { margin-top:3vh; font-size:clamp(1rem,2.2vw,1.6rem); font-weight:300; max-width:30ch; }
   .hero h2 em { font-style:normal; color:var(--moon); }
-  .scroll { position:absolute; bottom:4vh; left:4vw; font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; opacity:.7; }
+  .scroll { display:none; position:absolute; bottom:4vh; left:4vw; font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; opacity:.7; }
   .scroll::after { content:""; display:block; width:1px; height:50px; background:var(--fg); margin-top:10px; animation:drip 1.6s infinite; transform-origin:top; }
   @keyframes drip { 0%{transform:scaleY(0)} 60%{transform:scaleY(1)} 100%{transform:scaleY(1);opacity:0} }
   .moon { position:absolute; right:8vw; top:20vh; width:min(26vw,320px); aspect-ratio:1; border-radius:50%;
@@ -45,11 +45,15 @@
   @keyframes float { 50%{transform:translateY(-24px) rotate(4deg)} }
 
   /* MARQUEE */
-  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.6); backdrop-filter:blur(6px); transform:rotate(-2deg) scale(1.05); margin:6vh 0; }
+  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.6); backdrop-filter:blur(6px); transform:rotate(-2deg) scale(1.05); margin:3vh 0 6vh; }
   .marquee.rev { transform:rotate(1.5deg) scale(1.05); background:var(--moon); color:#000; border-color:#000; }
   .marquee div { display:inline-block; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
   .marquee.rev div { animation-duration:30s; }
-  .marquee span { margin:0 2vw; } .marquee span.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
+  .marquee span { margin:0 2vw; } .marquee a { text-decoration:none; color:inherit; margin:0 2vw; display:inline-block; transition:transform .3s; }
+  .marquee a:hover { transform:scale(1.06); }
+  .marquee a.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
+  .marquee a.o:hover { color:var(--fg); }
+  .marquee span.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
   .marquee.rev span.o { -webkit-text-stroke:2px #000; }
   @keyframes scroll { to{transform:translateX(-50%)} }
 
@@ -75,6 +79,10 @@
   .a4{background:linear-gradient(180deg, transparent 55%, #0c2018 55%), linear-gradient(#98b8b0, #cfd8c8 60%, #3d5a48)}
   .a5{background:radial-gradient(circle at 50% 60%, #ffd27a 0 6%, #ff9d4a 7%, transparent 30%), linear-gradient(#f6c68c, #c97a5a 55%, #151c1a 55%)}
   .a6{background:linear-gradient(90deg, #1b0d0d, #7a1f2b 30%, #f5d27a 55%, #7a1f2b 80%, #1b0d0d)}
+  .a7{background:radial-gradient(ellipse at 30% 0, #ff2e63 0, transparent 45%), radial-gradient(ellipse at 75% 0, #5a3bff 0, transparent 50%), #0a0614}
+  .a8{background:linear-gradient(115deg,#1c1f24 0 40%,#ff7a1a 40% 46%,#2b3037 46%)}
+  .a9{background:radial-gradient(circle at 50% 38%, #f2c9a5 0 14%, transparent 15%), radial-gradient(ellipse at 50% 100%, #c97a5a 0 38%, transparent 39%), linear-gradient(#2b2230,#6b4a5a)}
+  .a10{background:linear-gradient(transparent 60%,#1f3a2b 60%), radial-gradient(circle at 70% 35%, #ffe9a8 0 6%, transparent 7%), linear-gradient(#7fb0d6,#e8dcc0 70%)}
   .hint { margin-top:4vh; font-size:.8rem; opacity:.55; letter-spacing:.1em; }
 
   /* ABOUT */
@@ -99,6 +107,9 @@
   .rv.in { opacity:1; transform:none; }
 
   @media (max-width:800px){
+    .hero { justify-content:flex-end; padding-bottom:5vh; min-height:88vh; } .hero-text { width:100%; margin:0; }
+    .hero-shade { background:linear-gradient(rgba(4,5,10,.4), transparent 30%, rgba(4,5,10,.9) 85%); }
+    .hero-img { object-position:40% 50%; }
     body,a,button{cursor:auto} #cursor{display:none}
     .work-grid{grid-template-columns:1fr} .card{grid-column:auto!important;min-height:38vh}
     .about{grid-template-columns:1fr} .moon{opacity:.35;right:-10vw}
@@ -137,6 +148,18 @@
   #vp.open { display:flex; }
   #vp video, #vp iframe { width:min(94vw,calc(88vh*16/9)); max-height:88vh; aspect-ratio:16/9; border:0; background:#000; border-radius:10px; }
   #vp .vclose { position:absolute; top:20px; right:4vw; background:none; border:1px solid var(--fg); color:var(--fg); padding:10px 18px; font-size:.75rem; letter-spacing:.25em; text-transform:uppercase; border-radius:99px; }
+
+  /* HERO (image + intro) */
+  .hero { overflow:hidden; border-radius:0; }
+  .hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:42% 55%; z-index:0; }
+  .hero-shade { position:absolute; inset:0; z-index:1; background:linear-gradient(270deg, rgba(4,5,10,.82) 0%, rgba(4,5,10,.5) 38%, rgba(4,5,10,0) 62%), linear-gradient(rgba(4,5,10,.35), transparent 25%, transparent 60%, rgba(4,5,10,.75)); }
+  .hero-text { position:relative; z-index:2; width:min(46vw,600px); margin-left:auto; padding-top:6vh; text-shadow:0 2px 24px rgba(0,0,0,.5); }
+  .hero-text h1 { font-size:clamp(2.6rem,6.4vw,6rem); font-weight:900; text-transform:uppercase; letter-spacing:-.05em; line-height:.88; }
+  .hero-text .bio { margin-top:3vh; font-size:clamp(1rem,1.7vw,1.35rem); line-height:1.6; max-width:44ch; opacity:.92; }
+  .hero-text .bio em { font-style:normal; color:var(--moon); }
+  .cta { display:inline-block; margin-top:4vh; padding:14px 26px; border:1px solid var(--fg); border-radius:99px; text-decoration:none; font-size:.75rem; letter-spacing:.25em; text-transform:uppercase; transition:background .3s,color .3s; }
+  .cta:hover { background:var(--fg); color:#000; }
+  @media (max-width:800px){ .hero{justify-content:flex-end;padding-bottom:5vh;min-height:88vh} .hero-text{width:100%;margin:0} .hero-shade{background:linear-gradient(rgba(4,5,10,.45),transparent 30%,rgba(4,5,10,.92) 82%)} .hero-text h1{font-size:clamp(2.4rem,12vw,4rem)} }
 </style>
 </head>
 <body>
@@ -151,19 +174,17 @@
 
 <main id="top">
   <div class="hero">
-    <div class="moon"></div>
-    <p class="tag">Photographer · Goa, India</p>
-    <div class="glitch" data-t="Unreal">Unreal</div>
-    <h2>What a day to be <em>unreal.</em> Light, night skies and the moments in between.</h2>
-    <div class="scroll">Scroll</div>
+    <img class="hero-img" src="images/hero.jpg" alt="Sourabh Manerikar" onerror="this.remove()">
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <p class="tag">Who am I</p>
+      <h1>Sourabh<br>Manerikar</h1>
+      <p class="bio">Photographer from Goa. I chase light: golden-hour skies, long exposures under a dark night, loud concerts, fast machines and the faces in front of my lens. What a day to be <em>unreal.</em></p>
+      <a class="cta" href="#work">See my work</a>
+    </div>
   </div>
 
-  <div class="marquee"><div>
-    <span class="o">Star trails</span><span class="o">Golden hour</span><span class="o">Aerials</span><span class="o">Weddings</span>
-    <span class="o">Star trails</span><span class="o">Golden hour</span><span class="o">Aerials</span><span class="o">Weddings</span>
-    <span class="o">Star trails</span><span class="o">Golden hour</span><span class="o">Aerials</span><span class="o">Weddings</span>
-    <span class="o">Star trails</span><span class="o">Golden hour</span><span class="o">Aerials</span><span class="o">Weddings</span>
-  </div></div>
+  <div class="marquee" id="mq1"><div id="mq1t"></div></div>
 
   <section id="work">
     <p class="label rv">( 01 ) Selected work</p>
@@ -341,6 +362,10 @@ async function buildVideos(files){
   const cfg = await fetch('categories.json').then(r => r.json());
   let photos = {}; try { photos = await listPhotos(cfg.branch || 'main'); } catch(e){}
   buildVideos(photos.__v || []);
+  const mq = document.getElementById('mq1t'); let row = '';
+  cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });
+  mq.innerHTML = row + row + row + row;
+  mq.querySelectorAll('a').forEach(a => { hover(a); a.addEventListener('click', e => { e.preventDefault(); const c = cfg.categories[+a.dataset.i]; openCat(c, photos[c.id] || []); }); });
   cfg.categories.forEach((cat,i) => {
     const files = photos[cat.id] || [], cover = pickCover(cat, files);
     const a = document.createElement('a');

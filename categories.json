@@ -2,12 +2,49 @@
   "branch": "main",
   "categories": [
     {
+      "id": "concerts",
+      "title": "Live|concerts",
+      "subtitle": "Concerts",
+      "label": "Concerts",
+      "cover": "",
+      "art": "a7",
+      "glow": "rgba(255,46,99,.4)"
+    },
+    {
+      "id": "vehicles",
+      "title": "Machines",
+      "subtitle": "Vehicles",
+      "label": "Vehicles",
+      "cover": "",
+      "art": "a8",
+      "glow": "rgba(255,122,26,.4)"
+    },
+    {
+      "id": "portraits",
+      "title": "Faces",
+      "subtitle": "Portraits",
+      "label": "Portraits",
+      "cover": "",
+      "art": "a9",
+      "glow": "rgba(242,201,165,.35)"
+    },
+    {
+      "id": "landscapes",
+      "title": "Wide|open",
+      "subtitle": "Landscapes",
+      "label": "Landscapes",
+      "cover": "",
+      "art": "a10",
+      "glow": "rgba(127,176,214,.4)"
+    },
+    {
       "id": "star-trails",
       "title": "Star|trails",
       "subtitle": "Long exposure",
       "cover": "",
       "art": "a1",
-      "glow": "rgba(143,184,255,.4)"
+      "glow": "rgba(143,184,255,.4)",
+      "label": "Star trails"
     },
     {
       "id": "sunsets",
@@ -15,7 +52,8 @@
       "subtitle": "Sunsets",
       "cover": "",
       "art": "a2",
-      "glow": "rgba(255,106,61,.4)"
+      "glow": "rgba(255,106,61,.4)",
+      "label": "Sunsets"
     },
     {
       "id": "blooms",
@@ -23,7 +61,8 @@
       "subtitle": "Blooms",
       "cover": "",
       "art": "a3",
-      "glow": "rgba(214,58,122,.4)"
+      "glow": "rgba(214,58,122,.4)",
+      "label": "Blooms"
     },
     {
       "id": "aerials",
@@ -31,7 +70,8 @@
       "subtitle": "Aerials",
       "cover": "",
       "art": "a4",
-      "glow": "rgba(120,170,150,.4)"
+      "glow": "rgba(120,170,150,.4)",
+      "label": "Aerials"
     },
     {
       "id": "golden-hour",
@@ -39,7 +79,8 @@
       "subtitle": "Golden hour",
       "cover": "",
       "art": "a5",
-      "glow": "rgba(255,190,100,.4)"
+      "glow": "rgba(255,190,100,.4)",
+      "label": "Golden hour"
     },
     {
       "id": "weddings",
@@ -47,7 +88,8 @@
       "subtitle": "Weddings",
       "cover": "",
       "art": "a6",
-      "glow": "rgba(245,210,122,.4)"
+      "glow": "rgba(245,210,122,.4)",
+      "label": "Weddings"
     }
   ]
 }
