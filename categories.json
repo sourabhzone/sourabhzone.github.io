@@ -1,0 +1,53 @@
+{
+  "branch": "main",
+  "categories": [
+    {
+      "id": "star-trails",
+      "title": "Star|trails",
+      "subtitle": "Long exposure",
+      "cover": "",
+      "art": "a1",
+      "glow": "rgba(143,184,255,.4)"
+    },
+    {
+      "id": "sunsets",
+      "title": "Burning|horizon",
+      "subtitle": "Sunsets",
+      "cover": "",
+      "art": "a2",
+      "glow": "rgba(255,106,61,.4)"
+    },
+    {
+      "id": "blooms",
+      "title": "Jacaranda",
+      "subtitle": "Blooms",
+      "cover": "",
+      "art": "a3",
+      "glow": "rgba(214,58,122,.4)"
+    },
+    {
+      "id": "aerials",
+      "title": "From|above",
+      "subtitle": "Aerials",
+      "cover": "",
+      "art": "a4",
+      "glow": "rgba(120,170,150,.4)"
+    },
+    {
+      "id": "golden-hour",
+      "title": "Last|light",
+      "subtitle": "Golden hour",
+      "cover": "",
+      "art": "a5",
+      "glow": "rgba(255,190,100,.4)"
+    },
+    {
+      "id": "weddings",
+      "title": "Two people,|one frame",
+      "subtitle": "Weddings",
+      "cover": "",
+      "art": "a6",
+      "glow": "rgba(245,210,122,.4)"
+    }
+  ]
+}
