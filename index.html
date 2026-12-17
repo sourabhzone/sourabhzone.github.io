@@ -299,7 +299,13 @@ function pickCover(cat, files){
 // sub-folders of that Drive folder (folder name = category id) is added to the
 // matching category. The Drive folder must be shared "Anyone with the link".
 async function listDrive(d){
-  const out = {}; if (!d || !d.folderId || !d.apiKey) return out;
+  const out = {}; if (!d) return out;
+  if (d.scriptUrl){   // free route: a Google Apps Script web app that lists the folder
+    const j = await fetch(d.scriptUrl).then(r => r.json());
+    for (const cid in j){ (j[cid] || []).forEach(f => { (out[cid] = out[cid] || []).push(f.name); driveSrc[cid + '/' + f.name] = 'https://lh3.googleusercontent.com/d/' + f.id + '=w2000'; }); out[cid].sort(nat); }
+    return out;
+  }
+  if (!d.folderId || !d.apiKey) return out;
   const key = 'drive:' + d.folderId; try { const c = JSON.parse(sessionStorage.getItem(key)||'null'); if (c && Date.now()-c.t < 120000){ Object.assign(driveSrc, c.s); return c.v; } } catch(e){}
   const api = 'https://www.googleapis.com/drive/v3/files?key=' + encodeURIComponent(d.apiKey) + '&pageSize=1000&';
   const sub = await fetch(api + 'fields=files(id,name)&q=' + encodeURIComponent("'" + d.folderId + "' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false")).then(r => r.json());
