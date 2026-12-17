@@ -45,9 +45,9 @@
   @keyframes float { 50%{transform:translateY(-24px) rotate(4deg)} }
 
   /* MARQUEE */
-  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.6); backdrop-filter:blur(6px); transform:rotate(-2deg) scale(1.05); margin:3vh 0 6vh; }
+  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.82); transform:rotate(-2deg) scale(1.05); margin:3vh 0 6vh; }
   .marquee.rev { transform:rotate(1.5deg) scale(1.05); background:var(--moon); color:#000; border-color:#000; }
-  .marquee div { display:inline-block; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
+  .marquee div { display:inline-block; will-change:transform; backface-visibility:hidden; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
   .marquee.rev div { animation-duration:30s; }
   .marquee span { margin:0 2vw; } .marquee a { text-decoration:none; color:inherit; margin:0 2vw; display:inline-block; transition:transform .3s; }
   .marquee a:hover { transform:scale(1.06); }
@@ -56,7 +56,7 @@
   .marquee a.o:hover { color:var(--fg); }
   .marquee span.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
   .marquee.rev span.o { -webkit-text-stroke:2px #000; }
-  @keyframes scroll { to{transform:translateX(-50%)} }
+  @keyframes scroll { from{transform:translate3d(0,0,0)} to{transform:translate3d(-50%,0,0)} }
 
   /* WORK */
   section { padding:10vh 4vw; position:relative; }
@@ -366,7 +366,7 @@ async function buildVideos(files){
   const mq = document.getElementById('mq1t'); let row = '';
   cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });
   mq.innerHTML = row + row + row + row;
-  mq.style.animationDuration = Math.round(mq.scrollWidth / 2 / 45) + 's';  // about 45 px per second, easy to read
+  mq.style.animationDuration = Math.round(mq.scrollWidth / 2 / 22) + 's';  // about 22 px per second: slow and easy to read
   mq.querySelectorAll('a').forEach(a => { hover(a); a.addEventListener('click', e => { e.preventDefault(); const c = cfg.categories[+a.dataset.i]; openCat(c, photos[c.id] || []); }); });
   cfg.categories.forEach((cat,i) => {
     const files = photos[cat.id] || [], cover = pickCover(cat, files);
