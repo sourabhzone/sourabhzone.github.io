@@ -56,15 +56,6 @@
       "label": "Sunsets"
     },
     {
-      "id": "blooms",
-      "title": "Jacaranda",
-      "subtitle": "Blooms",
-      "cover": "",
-      "art": "a3",
-      "glow": "rgba(214,58,122,.4)",
-      "label": "Blooms"
-    },
-    {
       "id": "aerials",
       "title": "From|above",
       "subtitle": "Aerials",
