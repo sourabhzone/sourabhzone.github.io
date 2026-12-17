@@ -56,3 +56,9 @@ Links to other sites (such as Instagram reels) open in a new tab instead of play
 ## Landing photo
 
 The big photo on the landing screen is `images/hero.jpg`. Replace that file (keep the name) to change it. A wide photo, about 2000 px across, works best.
+
+## Google Drive folder (optional)
+
+A Drive folder called **Portfolio Images** has one sub-folder per category, named exactly like the folders in `images/` (`concerts`, `vehicles`, `portraits`, `landscapes`, `star-trails`, `sunsets`, `blooms`, `aerials`, `golden-hour`, `weddings`).
+
+Once `drive.apiKey` in `categories.json` is filled in and the Drive folder is shared as "Anyone with the link", every photo you drop in a sub-folder appears on the site in that category, and disappears when you delete it. Drive photos are shown together with the ones in this repo. To pick a cover from Drive, name the file starting with `cover` or put its exact file name in `categories.json`.

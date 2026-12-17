@@ -284,13 +284,34 @@ async function listPhotos(branch){
   if (!out.__v) out.__v = [];
   return out;
 }
-const url = (id,f) => 'images/' + id + '/' + f.split('/').map(encodeURIComponent).join('/');
+const driveSrc = {};
+const url = (id,f) => driveSrc[id + '/' + f] || ('images/' + id + '/' + f.split('/').map(encodeURIComponent).join('/'));
 function pickCover(cat, files){
   if (!files.length) return null;
   const want = (cat.cover||'').toLowerCase();
   return files.find(f => f.toLowerCase() === want)
       || files.find(f => /^cover/i.test(f.split('/').pop()))
       || files[0];
+}
+
+// ---- Optional: Google Drive folder -----------------------------------------
+// If categories.json has drive.folderId and drive.apiKey, every image inside the
+// sub-folders of that Drive folder (folder name = category id) is added to the
+// matching category. The Drive folder must be shared "Anyone with the link".
+async function listDrive(d){
+  const out = {}; if (!d || !d.folderId || !d.apiKey) return out;
+  const key = 'drive:' + d.folderId; try { const c = JSON.parse(sessionStorage.getItem(key)||'null'); if (c && Date.now()-c.t < 120000){ Object.assign(driveSrc, c.s); return c.v; } } catch(e){}
+  const api = 'https://www.googleapis.com/drive/v3/files?key=' + encodeURIComponent(d.apiKey) + '&pageSize=1000&';
+  const sub = await fetch(api + 'fields=files(id,name)&q=' + encodeURIComponent("'" + d.folderId + "' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false")).then(r => r.json());
+  const folders = sub.files || []; if (!folders.length) return out;
+  const byId = {}; folders.forEach(f => byId[f.id] = f.name.trim().toLowerCase());
+  const q = '(' + folders.map(f => "'" + f.id + "' in parents").join(' or ') + ") and mimeType contains 'image/' and trashed=false";
+  const res = await fetch(api + 'orderBy=name&fields=files(id,name,parents)&q=' + encodeURIComponent(q)).then(r => r.json());
+  const srcs = {};
+  (res.files || []).forEach(f => { const cid = byId[(f.parents||[])[0]]; if (!cid) return; (out[cid] = out[cid] || []).push(f.name); const id = f.id; driveSrc[cid + '/' + f.name] = srcs[cid + '/' + f.name] = 'https://lh3.googleusercontent.com/d/' + id + '=w2000'; });
+  for (const id in out) out[id].sort(nat);
+  try { sessionStorage.setItem(key, JSON.stringify({t:Date.now(), v:out, s:srcs})); } catch(e){}
+  return out;
 }
 
 const grid = document.getElementById('grid');
@@ -362,6 +383,7 @@ async function buildVideos(files){
 (async () => {
   const cfg = await fetch('categories.json').then(r => r.json());
   let photos = {}; try { photos = await listPhotos(cfg.branch || 'main'); } catch(e){}
+  try { const dp = await listDrive(cfg.drive); for (const id in dp) photos[id] = (photos[id] || []).concat(dp[id]); } catch(e){}
   buildVideos(photos.__v || []);
   const mq = document.getElementById('mq1t'); let row = '';
   cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });
