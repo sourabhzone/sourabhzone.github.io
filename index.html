@@ -25,7 +25,7 @@
   main { position:relative; z-index:10; }
 
   /* HERO */
-  .hero { min-height:72vh; display:flex; flex-direction:column; justify-content:center; padding:9vh 4vw 0; position:relative; }
+  .hero { min-height:78vh; display:flex; flex-direction:column; justify-content:center; padding:9vh 4vw 0; position:relative; }
   .hero .tag { letter-spacing:.35em; text-transform:uppercase; font-size:.75rem; color:var(--ice); margin-bottom:2vh; }
   .glitch { font-size:clamp(4.5rem,21vw,20rem); font-weight:900; letter-spacing:-.06em; line-height:.8; position:relative; display:inline-block; text-transform:uppercase; }
   .glitch::before, .glitch::after { content:attr(data-t); position:absolute; inset:0; overflow:hidden; }
@@ -156,7 +156,8 @@
   .hero-shade { position:absolute; inset:0; z-index:1; background:linear-gradient(270deg, rgba(4,5,10,.82) 0%, rgba(4,5,10,.5) 38%, rgba(4,5,10,0) 62%), linear-gradient(rgba(4,5,10,.35), transparent 25%, transparent 60%, rgba(4,5,10,.75)); }
   .hero-text { position:relative; z-index:2; width:min(46vw,600px); margin-left:auto; padding-top:6vh; text-shadow:0 2px 24px rgba(0,0,0,.5); }
   .hero-text h1 { font-size:clamp(2.6rem,6.4vw,6rem); font-weight:900; text-transform:uppercase; letter-spacing:-.05em; line-height:.88; }
-  .hero-text .bio { margin-top:3vh; font-size:clamp(1rem,1.7vw,1.35rem); line-height:1.6; max-width:44ch; opacity:.92; }
+  .hero-text .bio { margin-top:2.4vh; font-size:clamp(.9rem,1.25vw,1.1rem); line-height:1.6; max-width:56ch; opacity:.94; }
+  .hero-text .bio.quote { font-size:clamp(1.05rem,1.7vw,1.4rem); font-weight:600; opacity:1; }
   .hero-text .bio em { font-style:normal; color:var(--moon); }
   .cta { display:inline-block; margin-top:4vh; padding:14px 26px; border:1px solid var(--fg); border-radius:99px; text-decoration:none; font-size:.75rem; letter-spacing:.25em; text-transform:uppercase; transition:background .3s,color .3s; }
   .cta:hover { background:var(--fg); color:#000; }
@@ -180,7 +181,8 @@
     <div class="hero-text">
       <p class="tag">Who am I</p>
       <h1>Sourabh<br>Manerikar</h1>
-      <p class="bio">Photographer from Goa. I chase light: golden-hour skies, long exposures under a dark night, loud concerts, fast machines and the faces in front of my lens. What a day to be <em>unreal.</em></p>
+      <p class="bio">Capturing images was once a hobby and now I want it to be my work. Fascinated by the visuals of the world, trying to tell a story, that's what got me into taking pictures even more. I had this phone back in 2016 that had a manual camera mode that needed to be adjusted for the shot. That's when I got to know about DSLR cameras. I still shoot with the same camera and occasionally my phone.</p>
+      <p class="bio quote">Every picture tells a story, and I am a <em>storyteller.</em></p>
       <a class="cta" href="#work">See my work</a>
     </div>
   </div>
