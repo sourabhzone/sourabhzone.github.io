@@ -33,3 +33,18 @@ If you do neither, the first photo (alphabetical) is used. `categories.json` als
 
 1. Add a block to `categories.json` with a new `id`.
 2. Create the folder `images/<id>/` and upload photos into it.
+
+## Videos
+
+The **Videos** section shows everything in the `videos/` folder, plus any links you list.
+
+- **Upload a video file:** put `.mp4`, `.webm` or `.mov` files in `videos/`. The card title comes from the file name (`goa-sunset.mp4` shows as "Goa sunset").
+- **Thumbnail:** upload a picture with the same name (`goa-sunset.jpg`) next to the video. Without one, the video's first frame is used.
+- **Size limits:** GitHub's web upload accepts files up to 25 MB, and any file over 100 MB is refused. For longer or bigger videos, upload to YouTube or Vimeo and add a link instead.
+- **YouTube / Vimeo link:** edit `videos.json` and add to the list, for example:
+
+```json
+{ "links": [ { "title": "Goa monsoon reel", "url": "https://www.youtube.com/watch?v=VIDEO_ID" } ] }
+```
+
+Links to other sites (such as Instagram reels) open in a new tab instead of playing on the page.

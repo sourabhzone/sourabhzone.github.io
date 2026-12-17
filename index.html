@@ -120,6 +120,23 @@
   #big.open { display:flex; } #big img { max-width:94vw; max-height:92vh; object-fit:contain; }
   #big button { position:absolute; background:none; border:0; color:var(--fg); font-size:2.4rem; padding:20px; }
   #big .prev{left:2vw} #big .next{right:2vw}
+
+  /* VIDEOS */
+  .vgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:2vw; }
+  .vcard { position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.14); background:linear-gradient(135deg,#14182a,#2a1330 60%,#401a14); display:flex; align-items:flex-end; padding:18px; text-decoration:none; transition:transform .15s ease-out, box-shadow .3s; }
+  .vcard:hover { box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 60px rgba(90,215,255,.25); }
+  .vcard video, .vcard img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .8s; }
+  .vcard:hover video, .vcard:hover img { transform:scale(1.08); }
+  .vcard::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 40%, rgba(0,0,0,.7)); pointer-events:none; }
+  .vcard h3 { position:relative; z-index:1; font-size:clamp(1.1rem,2vw,1.6rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
+  .vcard .play { position:absolute; z-index:1; top:50%; left:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; border:2px solid var(--fg); background:rgba(4,5,10,.35); backdrop-filter:blur(4px); transition:transform .3s, background .3s; }
+  .vcard .play::before { content:''; position:absolute; left:28px; top:21px; border-left:22px solid var(--fg); border-top:15px solid transparent; border-bottom:15px solid transparent; }
+  .vcard:hover .play { transform:scale(1.15); background:rgba(255,233,168,.25); }
+  .vsoon { opacity:.6; letter-spacing:.1em; }
+  #vp { position:fixed; inset:0; z-index:93; background:rgba(0,0,0,.96); display:none; align-items:center; justify-content:center; padding:5vh 4vw; }
+  #vp.open { display:flex; }
+  #vp video, #vp iframe { width:min(94vw,calc(88vh*16/9)); max-height:88vh; aspect-ratio:16/9; border:0; background:#000; border-radius:10px; }
+  #vp .vclose { position:absolute; top:20px; right:4vw; background:none; border:1px solid var(--fg); color:var(--fg); padding:10px 18px; font-size:.75rem; letter-spacing:.25em; text-transform:uppercase; border-radius:99px; }
 </style>
 </head>
 <body>
@@ -129,7 +146,7 @@
 
 <header>
   <a class="logo" href="#top">S. Manerikar</a>
-  <nav><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+  <nav><a href="#work">Work</a><a href="#videos">Videos</a><a href="#contact">Contact</a></nav>
 </header>
 
 <main id="top">
@@ -154,6 +171,11 @@
     <p class="hint rv">Tap a card to open the full set.</p>
   </section>
 
+  <section id="videos">
+    <p class="label rv">( 02 ) Videos</p>
+    <div class="vgrid" id="vgrid"></div>
+  </section>
+
   <div class="marquee rev"><div>
     <span>What a day to be unreal</span><span class="o">What a day to be unreal</span><span>What a day to be unreal</span><span class="o">What a day to be unreal</span>
     <span>What a day to be unreal</span><span class="o">What a day to be unreal</span><span>What a day to be unreal</span><span class="o">What a day to be unreal</span>
@@ -161,7 +183,7 @@
 
 
   <section id="contact" class="contact">
-    <p class="label rv">( 02 ) Say hello</p>
+    <p class="label rv">( 03 ) Say hello</p>
     <h2 class="rv"><a href="https://instagram.com/unrealsourabh" target="_blank" rel="noopener">@unreal<br>sourabh</a></h2>
     <p class="rv">Instagram · Goa, India</p>
   </section>
@@ -169,6 +191,8 @@
 
 <div id="lb"><button class="close" id="lbClose">Close</button><h3 id="lbT"></h3><p class="meta" id="lbM"></p><div class="pics" id="lbP"></div></div>
 <div id="big"><button class="prev">&#8592;</button><img alt=""><button class="next">&#8594;</button></div>
+
+<div id="vp"><button class="vclose">Close</button></div>
 
 <footer><span>© 2026 Sourabh Manerikar</span><span>Shot in Goa</span></footer>
 
@@ -213,6 +237,7 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 // Categories come from categories.json. Photos are discovered from the folders
 // images/<category-id>/ in this GitHub repo, so adding or deleting a file there
 // changes the site with no code edits.
+const VID = /\.(mp4|webm|mov|m4v)$/i;
 const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
 const nat = (a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'});
 function repoInfo(){
@@ -223,17 +248,18 @@ function repoInfo(){
 }
 async function listPhotos(branch){
   const r = repoInfo(); if (!r) return {};
-  const key = 'tree:'+r.owner+'/'+r.repo;
+  const key = 'tree2:'+r.owner+'/'+r.repo;
   let tree; try { const c = JSON.parse(sessionStorage.getItem(key)||'null'); if (c && Date.now()-c.t < 120000) tree = c.v; } catch(e){}
   if (!tree){
     const res = await fetch('https://api.github.com/repos/'+r.owner+'/'+r.repo+'/git/trees/'+branch+'?recursive=1');
     if (!res.ok) return {};
-    tree = (await res.json()).tree.map(t => t.path).filter(p => p.startsWith('images/') && IMG.test(p));
+    tree = (await res.json()).tree.map(t => t.path).filter(p => (p.startsWith('images/') && IMG.test(p)) || (p.startsWith('videos/') && (VID.test(p) || IMG.test(p))));
     try { sessionStorage.setItem(key, JSON.stringify({t:Date.now(), v:tree})); } catch(e){}
   }
   const out = {};
-  for (const p of tree){ const [, id, ...rest] = p.split('/'); if (!rest.length) continue; (out[id] = out[id] || []).push(rest.join('/')); }
+  for (const p of tree){ const [top, id, ...rest] = p.split('/'); if (top==='videos'){ (out.__v = out.__v || []).push(p.slice(7)); continue; } if (!rest.length) continue; (out[id] = out[id] || []).push(rest.join('/')); }
   for (const id in out) out[id].sort(nat);
+  if (!out.__v) out.__v = [];
   return out;
 }
 const url = (id,f) => 'images/' + id + '/' + f.split('/').map(encodeURIComponent).join('/');
@@ -266,9 +292,55 @@ big.onclick = () => big.classList.remove('open');
 addEventListener('keydown', e => { if (e.key==='Escape'){ if (big.classList.contains('open')) big.classList.remove('open'); else document.getElementById('lbClose').click(); } if (big.classList.contains('open')){ if (e.key==='ArrowLeft') showBig(bi-1); if (e.key==='ArrowRight') showBig(bi+1); } });
 [document.getElementById('lbClose'), ...big.querySelectorAll('button')].forEach(hover);
 
+
+// ---- Videos ---------------------------------------------------------------
+// Files in videos/ (mp4, webm, mov) appear automatically. A picture with the same
+// name (sunset.mp4 + sunset.jpg) becomes its thumbnail. YouTube/Vimeo links can be
+// listed in videos.json. Both kinds show up in the Videos section.
+const vgrid = document.getElementById('vgrid'), vp = document.getElementById('vp');
+const pretty = n => n.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\d+\s+/,'').trim();
+function embedUrl(u){
+  let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  if (m) return {src:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&rel=0', thumb:'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg'};
+  m = u.match(/vimeo\.com\/(\d+)/); if (m) return {src:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'};
+  return null;
+}
+function closeVp(){ vp.classList.remove('open'); vp.querySelectorAll('video,iframe').forEach(n => n.remove()); }
+function playVideo(v){
+  closeVp(); let el;
+  if (v.src){ el = document.createElement('iframe'); el.src = v.src; el.allow = 'autoplay; fullscreen; picture-in-picture'; el.allowFullscreen = true; }
+  else { el = document.createElement('video'); el.src = v.file; el.controls = true; el.autoplay = true; el.playsInline = true; }
+  vp.appendChild(el); vp.classList.add('open');
+}
+vp.onclick = e => { if (e.target === vp || e.target.classList.contains('vclose')) closeVp(); };
+addEventListener('keydown', e => { if (e.key==='Escape') closeVp(); });
+hover(vp.querySelector('.vclose'));
+async function buildVideos(files){
+  const vids = [], imgs = files.filter(f => IMG.test(f));
+  files.filter(f => VID.test(f)).sort(nat).forEach(f => {
+    const base = f.replace(/\.[^.]+$/,'').toLowerCase(), poster = imgs.find(i => i.replace(/\.[^.]+$/,'').toLowerCase() === base);
+    vids.push({ title: pretty(f), file: 'videos/' + encodeURIComponent(f), poster: poster ? 'videos/' + encodeURIComponent(poster) : null });
+  });
+  try { const j = await fetch('videos.json').then(r => r.json());
+    (j.links || []).forEach(l => { const e = embedUrl(l.url||''); vids.push(e ? { title:l.title||'Video', src:e.src, poster:l.poster || e.thumb || null } : { title:l.title||'Video', href:l.url, poster:l.poster||null }); });
+  } catch(e){}
+  if (!vids.length){ vgrid.innerHTML = '<p class="vsoon">New videos coming soon.</p>'; return; }
+  vids.forEach(v => {
+    const a = document.createElement('a'); a.className = 'vcard rv'; a.href = v.href || '#videos';
+    if (v.href){ a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = (v.poster ? '<img alt="" loading="lazy" onerror="this.remove()" src="' + v.poster + '">' : (v.file ? '<video muted playsinline preload="metadata" src="' + v.file + '#t=0.5"></video>' : ''))
+      + '<span class="play"></span><h3>' + v.title + '</h3>';
+    if (!v.href) a.addEventListener('click', e => { e.preventDefault(); playVideo(v); });
+    a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5; a.style.transform = 'perspective(900px) rotateY(' + (x*10) + 'deg) rotateX(' + (-y*10) + 'deg) scale(1.02)'; });
+    a.addEventListener('pointerleave', () => a.style.transform = '');
+    hover(a); vgrid.appendChild(a); io.observe(a);
+  });
+}
+
 (async () => {
   const cfg = await fetch('categories.json').then(r => r.json());
   let photos = {}; try { photos = await listPhotos(cfg.branch || 'main'); } catch(e){}
+  buildVideos(photos.__v || []);
   cfg.categories.forEach((cat,i) => {
     const files = photos[cat.id] || [], cover = pickCover(cat, files);
     const a = document.createElement('a');
