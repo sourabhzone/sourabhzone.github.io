@@ -51,6 +51,7 @@
   .marquee.rev div { animation-duration:30s; }
   .marquee span { margin:0 2vw; } .marquee a { text-decoration:none; color:inherit; margin:0 2vw; display:inline-block; transition:transform .3s; }
   .marquee a:hover { transform:scale(1.06); }
+  #mq1:hover #mq1t { animation-play-state:paused; }
   .marquee a.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
   .marquee a.o:hover { color:var(--fg); }
   .marquee span.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
@@ -365,6 +366,7 @@ async function buildVideos(files){
   const mq = document.getElementById('mq1t'); let row = '';
   cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });
   mq.innerHTML = row + row + row + row;
+  mq.style.animationDuration = Math.round(mq.scrollWidth / 2 / 45) + 's';  // about 45 px per second, easy to read
   mq.querySelectorAll('a').forEach(a => { hover(a); a.addEventListener('click', e => { e.preventDefault(); const c = cfg.categories[+a.dataset.i]; openCat(c, photos[c.id] || []); }); });
   cfg.categories.forEach((cat,i) => {
     const files = photos[cat.id] || [], cover = pickCover(cat, files);
