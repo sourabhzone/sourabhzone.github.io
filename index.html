@@ -162,6 +162,19 @@
   .cta { display:inline-block; margin-top:4vh; padding:14px 26px; border:1px solid var(--fg); border-radius:99px; text-decoration:none; font-size:.75rem; letter-spacing:.25em; text-transform:uppercase; transition:background .3s,color .3s; }
   .cta:hover { background:var(--fg); color:#000; }
   @media (max-width:800px){ .hero{justify-content:flex-end;padding-bottom:5vh;min-height:88vh} .hero-text{width:100%;margin:0} .hero-shade{background:linear-gradient(rgba(4,5,10,.45),transparent 30%,rgba(4,5,10,.92) 82%)} .hero-text h1{font-size:clamp(2.4rem,12vw,4rem)} }
+  .readmore { display:none; background:none; border:0; color:var(--moon); font:inherit; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; padding:8px 0 0; }
+  @media (max-width:800px){
+    .hero{min-height:92vh;padding-bottom:4vh}
+    .hero-text{padding-top:0}
+    .hero-text .tag{margin-bottom:1vh}
+    .hero-text h1{font-size:clamp(2rem,9.5vw,3.2rem)}
+    .hero-text .bio{font-size:.9rem;line-height:1.55;margin-top:1.6vh}
+    .hero-text .bio:not(.quote):not(.open){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .hero-text .bio.quote{font-size:1rem;margin-top:1.4vh}
+    .readmore{display:block}
+    .cta{margin-top:2.4vh;padding:11px 20px}
+    .hero-shade{background:linear-gradient(rgba(4,5,10,.4),transparent 28%,transparent 40%,rgba(4,5,10,.9) 78%)}
+  }
 </style>
 </head>
 <body>
@@ -182,6 +195,7 @@
       <p class="tag">Who am I</p>
       <h1>Sourabh<br>Manerikar</h1>
       <p class="bio">Capturing images was once a hobby and now I want it to be my work. Fascinated by the visuals of the world, trying to tell a story, that's what got me into taking pictures even more. I had this phone back in 2016 that had a manual camera mode that needed to be adjusted for the shot. That's when I got to know about DSLR cameras. I still shoot with the same camera and occasionally my phone.</p>
+      <button class="readmore" type="button" aria-expanded="false">Read more</button>
       <p class="bio quote">Every picture tells a story, and I am a <em>storyteller.</em></p>
       <a class="cta" href="#work">See my work</a>
     </div>
@@ -256,6 +270,8 @@ document.querySelectorAll('a,button').forEach(hover);
 // Reveal on scroll
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
+const rm = document.querySelector('.readmore'), b1 = document.querySelector('.hero-text .bio');
+if (rm) { hover(rm); rm.onclick = () => { const o = b1.classList.toggle('open'); rm.textContent = o ? 'Read less' : 'Read more'; rm.setAttribute('aria-expanded', o); }; }
 
 // ---- Categories & photos --------------------------------------------------
 // Categories come from categories.json. Photos are discovered from the folders
