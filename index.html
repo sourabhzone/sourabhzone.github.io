@@ -49,7 +49,8 @@
   .marquee.rev { transform:rotate(1.5deg) scale(1.05); background:var(--moon); color:#000; border-color:#000; }
   .marquee div { display:inline-block; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
   .marquee.rev div { animation-duration:30s; }
-  .marquee span { margin:0 2vw; } .marquee span.o { -webkit-text-stroke:2px currentColor; color:transparent; }
+  .marquee span { margin:0 2vw; } .marquee span.o { -webkit-text-stroke:2px var(--fg); color:transparent; }
+  .marquee.rev span.o { -webkit-text-stroke:2px #000; }
   @keyframes scroll { to{transform:translateX(-50%)} }
 
   /* WORK */
@@ -103,7 +104,7 @@
     .about{grid-template-columns:1fr} .moon{opacity:.35;right:-10vw}
     header a:not(.logo){margin-left:14px}
   }
-  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} .rv{opacity:1;transform:none} }
+  @media (prefers-reduced-motion:reduce){ *:not(.marquee div){animation:none!important;transition:none!important} .rv{opacity:1;transform:none} }
 
   /* LIGHTBOX */
   #lb { position:fixed; inset:0; z-index:90; background:rgba(4,5,10,.96); backdrop-filter:blur(10px); display:none; overflow-y:auto; padding:90px 4vw 6vh; }
