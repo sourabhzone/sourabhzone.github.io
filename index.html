@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNREAL | Sourabh Manerikar, Photographer, Goa</title>
+<meta name="description" content="Sourabh Manerikar: photographer in Goa. Star trails, sunsets, aerials, weddings.">
+<style>
+  :root { --bg:#04050a; --fg:#f4f1ea; --moon:#ffe9a8; --hot:#ff4d2e; --ice:#5ad7ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--fg); font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; overflow-x:hidden; cursor:none; }
+  a, button { color:inherit; cursor:none; }
+  #sky { position:fixed; inset:0; z-index:0; }
+  .grain { position:fixed; inset:-50%; z-index:50; pointer-events:none; opacity:.09;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation:grain 1s steps(6) infinite; }
+  @keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)} 60%{transform:translate(-5%,-2%)} 80%{transform:translate(4%,4%)} 100%{transform:translate(0,0)} }
+  #cursor { position:fixed; z-index:100; width:26px; height:26px; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 35%, #fff, var(--moon) 55%, #b89a4a); box-shadow:0 0 30px 8px rgba(255,233,168,.55); mix-blend-mode:screen; transition:width .2s,height .2s; }
+  #cursor.big { width:80px; height:80px; }
+  header { position:fixed; top:0; left:0; right:0; z-index:40; display:flex; justify-content:space-between; padding:22px 4vw; mix-blend-mode:difference; }
+  header a { text-decoration:none; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; margin-left:26px; }
+  header .logo { margin:0; font-weight:700; }
+  main { position:relative; z-index:10; }
+
+  /* HERO */
+  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:0 4vw; position:relative; }
+  .hero .tag { letter-spacing:.35em; text-transform:uppercase; font-size:.75rem; color:var(--ice); margin-bottom:2vh; }
+  .glitch { font-size:clamp(4.5rem,21vw,20rem); font-weight:900; letter-spacing:-.06em; line-height:.8; position:relative; display:inline-block; text-transform:uppercase; }
+  .glitch::before, .glitch::after { content:attr(data-t); position:absolute; inset:0; overflow:hidden; }
+  .glitch::before { color:var(--hot); transform:translate(-4px,0); clip-path:inset(0 0 60% 0); animation:g1 3.2s infinite steps(1); mix-blend-mode:screen; }
+  .glitch::after { color:var(--ice); transform:translate(4px,0); clip-path:inset(55% 0 0 0); animation:g2 2.6s infinite steps(1); mix-blend-mode:screen; }
+  @keyframes g1 { 0%,88%,100%{clip-path:inset(0 0 70% 0);transform:translate(-3px,0)} 90%{clip-path:inset(20% 0 40% 0);transform:translate(-14px,2px)} 94%{clip-path:inset(50% 0 20% 0);transform:translate(10px,-2px)} }
+  @keyframes g2 { 0%,84%,100%{clip-path:inset(65% 0 0 0);transform:translate(3px,0)} 86%{clip-path:inset(10% 0 70% 0);transform:translate(16px,0)} 92%{clip-path:inset(40% 0 30% 0);transform:translate(-12px,3px)} }
+  .hero h2 { margin-top:3vh; font-size:clamp(1rem,2.2vw,1.6rem); font-weight:300; max-width:30ch; }
+  .hero h2 em { font-style:normal; color:var(--moon); }
+  .scroll { position:absolute; bottom:4vh; left:4vw; font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; opacity:.7; }
+  .scroll::after { content:""; display:block; width:1px; height:50px; background:var(--fg); margin-top:10px; animation:drip 1.6s infinite; transform-origin:top; }
+  @keyframes drip { 0%{transform:scaleY(0)} 60%{transform:scaleY(1)} 100%{transform:scaleY(1);opacity:0} }
+  .moon { position:absolute; right:8vw; top:20vh; width:min(26vw,320px); aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, #fffbe8, #ffe9a8 40%, #c9a755 75%, #6f5a22);
+    box-shadow:0 0 120px 30px rgba(255,233,168,.25), inset -30px -20px 60px rgba(0,0,0,.45); animation:float 9s ease-in-out infinite; }
+  .moon::after { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 60% 55%, rgba(0,0,0,.18) 0 8%, transparent 9%), radial-gradient(circle at 35% 65%, rgba(0,0,0,.14) 0 6%, transparent 7%), radial-gradient(circle at 55% 25%, rgba(0,0,0,.12) 0 5%, transparent 6%); }
+  @keyframes float { 50%{transform:translateY(-24px) rotate(4deg)} }
+
+  /* MARQUEE */
+  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.6); backdrop-filter:blur(6px); transform:rotate(-2deg) scale(1.05); margin:6vh 0; }
+  .marquee.rev { transform:rotate(1.5deg) scale(1.05); background:var(--moon); color:#000; border-color:#000; }
+  .marquee div { display:inline-block; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
+  .marquee.rev div { animation-direction:reverse; animation-duration:30s; }
+  .marquee span { margin:0 2vw; } .marquee span.o { -webkit-text-stroke:2px currentColor; color:transparent; }
+  @keyframes scroll { to{transform:translateX(-50%)} }
+
+  /* WORK */
+  section { padding:10vh 4vw; position:relative; }
+  .label { font-size:.75rem; letter-spacing:.35em; text-transform:uppercase; color:var(--ice); margin-bottom:5vh; }
+  .work-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:2vw; }
+  .card { position:relative; border-radius:14px; overflow:hidden; transform-style:preserve-3d; transition:transform .15s ease-out, box-shadow .3s; min-height:42vh; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; padding:22px; text-decoration:none; border:1px solid rgba(255,255,255,.12); }
+  .card:hover { box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 60px var(--glow,rgba(255,255,255,.1)); }
+  .card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .card .art { position:absolute; inset:0; transition:transform .8s; }
+  .card:hover .art { transform:scale(1.12) rotate(1deg); }
+  .card h3 { position:relative; font-size:clamp(1.4rem,3vw,2.6rem); font-weight:900; text-transform:uppercase; letter-spacing:-.03em; line-height:.95; text-shadow:0 2px 20px rgba(0,0,0,.6); }
+  .card small { position:relative; display:block; margin-top:6px; font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; opacity:.8; }
+  .card .num { position:absolute; top:16px; right:20px; font-size:.8rem; letter-spacing:.2em; opacity:.7; }
+  .c1{grid-column:span 7;min-height:60vh} .c2{grid-column:span 5} .c3{grid-column:span 4} .c4{grid-column:span 4} .c5{grid-column:span 4}
+  .c6{grid-column:span 12;min-height:50vh}
+  .a1{background:repeating-conic-gradient(from 0deg at 50% 120%, #06101f 0 3deg, #8fb8ff 3.4deg 3.8deg, #06101f 4.2deg 8deg), #020409}
+  .a2{background:radial-gradient(circle at 50% 100%, #ff6a3d 0, #c0392b 25%, #3b1d4a 60%, #0b0820)}
+  .a3{background:radial-gradient(circle at 70% 30%, #ff7ab8 0 10%, transparent 11%), radial-gradient(circle at 30% 60%, #d63a7a 0 14%, transparent 15%), radial-gradient(circle at 55% 75%, #7b4bd6 0 12%, transparent 13%), linear-gradient(#5b86e5, #36d1dc)}
+  .a4{background:linear-gradient(180deg, transparent 55%, #0c2018 55%), linear-gradient(#98b8b0, #cfd8c8 60%, #3d5a48)}
+  .a5{background:radial-gradient(circle at 50% 60%, #ffd27a 0 6%, #ff9d4a 7%, transparent 30%), linear-gradient(#f6c68c, #c97a5a 55%, #151c1a 55%)}
+  .a6{background:linear-gradient(90deg, #1b0d0d, #7a1f2b 30%, #f5d27a 55%, #7a1f2b 80%, #1b0d0d)}
+  .hint { margin-top:4vh; font-size:.8rem; opacity:.55; letter-spacing:.1em; }
+
+  /* ABOUT */
+  .about { display:grid; grid-template-columns:1fr 1.4fr; gap:6vw; align-items:center; }
+  .about .big { font-size:clamp(2rem,5.5vw,5rem); font-weight:900; line-height:.95; letter-spacing:-.04em; text-transform:uppercase; }
+  .about .big b { color:var(--moon); }
+  .about p { font-size:1.2rem; line-height:1.6; max-width:46ch; opacity:.9; }
+  .about p + p { margin-top:16px; color:var(--ice); }
+  .counters { display:flex; gap:5vw; margin-top:5vh; }
+  .counters div { font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; opacity:.8; }
+  .counters b { display:block; font-size:clamp(2rem,4.5vw,4rem); font-weight:900; letter-spacing:-.04em; opacity:1; color:var(--fg); }
+
+  /* CONTACT */
+  .contact { min-height:80vh; display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center; }
+  .contact h2 { font-size:clamp(3rem,14vw,13rem); font-weight:900; text-transform:uppercase; letter-spacing:-.06em; line-height:.85; }
+  .contact h2 a { text-decoration:none; background:linear-gradient(90deg,var(--hot),var(--moon),var(--ice),var(--hot)); background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:flow 6s linear infinite; }
+  @keyframes flow { to{background-position:300% 0} }
+  .contact p { margin-top:4vh; letter-spacing:.3em; font-size:.8rem; text-transform:uppercase; opacity:.7; }
+  footer { position:relative; z-index:10; padding:30px 4vw; display:flex; justify-content:space-between; font-size:.75rem; letter-spacing:.2em; text-transform:uppercase; opacity:.6; }
+
+  .rv { opacity:0; transform:translateY(60px) scale(.97); transition:opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .rv.in { opacity:1; transform:none; }
+
+  @media (max-width:800px){
+    body,a,button{cursor:auto} #cursor{display:none}
+    .work-grid{grid-template-columns:1fr} .card{grid-column:auto!important;min-height:38vh}
+    .about{grid-template-columns:1fr} .moon{opacity:.35;right:-10vw}
+    header a:not(.logo){margin-left:14px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} .rv{opacity:1;transform:none} }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="grain"></div>
+<div id="cursor"></div>
+
+<header>
+  <a class="logo" href="#top">S. Manerikar</a>
+  <nav><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="moon"></div>
+    <p class="tag">Photographer · Goa, India</p>
+    <div class="glitch" data-t="Unreal">Unreal</div>
+    <h2>What a day to be <em>unreal.</em> Light, night skies and the moments in between.</h2>
+    <div class="scroll">Scroll</div>
+  </div>
+
+  <div class="marquee"><div>
+    <span>Star trails</span><span class="o">Golden hour</span><span>Aerials</span><span class="o">Weddings</span><span>Goa</span><span class="o">Selenophile</span>
+    <span>Star trails</span><span class="o">Golden hour</span><span>Aerials</span><span class="o">Weddings</span><span>Goa</span><span class="o">Selenophile</span>
+  </div></div>
+
+  <section id="work">
+    <p class="label rv">( 01 ) Selected work</p>
+    <div class="work-grid">
+      <!-- To use a real photo, put <img src="images/file.jpg" alt="..."> inside a card, before the <h3>, and delete the <div class="art"> line. -->
+      <a class="card c1 rv" style="--glow:rgba(143,184,255,.4)" href="#work"><div class="art a1"></div><span class="num">01</span><h3>Star<br>trails</h3><small>Long exposure</small></a>
+      <a class="card c2 rv" style="--glow:rgba(255,106,61,.4)" href="#work"><div class="art a2"></div><span class="num">02</span><h3>Burning<br>horizon</h3><small>Sunset</small></a>
+      <a class="card c3 rv" style="--glow:rgba(214,58,122,.4)" href="#work"><div class="art a3"></div><span class="num">03</span><h3>Jacaranda</h3><small>Bloom</small></a>
+      <a class="card c4 rv" style="--glow:rgba(120,170,150,.4)" href="#work"><div class="art a4"></div><span class="num">04</span><h3>From<br>above</h3><small>Aerial</small></a>
+      <a class="card c5 rv" style="--glow:rgba(255,190,100,.4)" href="#work"><div class="art a5"></div><span class="num">05</span><h3>Last<br>light</h3><small>Golden hour</small></a>
+      <a class="card c6 rv" style="--glow:rgba(245,210,122,.4)" href="#work"><div class="art a6"></div><span class="num">06</span><h3>Two people,<br>one frame</h3><small>Weddings</small></a>
+    </div>
+    <p class="hint rv">Cards tilt toward your cursor. Real photos replace these colour studies.</p>
+  </section>
+
+  <div class="marquee rev"><div>
+    <span>What a day to be unreal</span><span class="o">What a day to be unreal</span><span>What a day to be unreal</span><span class="o">What a day to be unreal</span>
+    <span>What a day to be unreal</span><span class="o">What a day to be unreal</span><span>What a day to be unreal</span><span class="o">What a day to be unreal</span>
+  </div></div>
+
+  <section id="about" class="about">
+    <div class="big rv">Chasing <b>light</b><br>from Goa.</div>
+    <div class="rv">
+      <p>I'm Sourabh, a photographer who lives for the last orange minutes of a sunset, long exposures under a dark sky, and the quiet between two moments at a wedding.</p>
+      <p>Shastra uthao Parth. Selenophile.</p>
+      <div class="counters">
+        <div><b data-n="300" data-s="+">0</b>Posts</div>
+        <div><b data-n="1">0</b>Home: Goa</div>
+        <div><b data-n="100" data-s="%">0</b>Unreal</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <p class="label rv">( 02 ) Say hello</p>
+    <h2 class="rv"><a href="https://instagram.com/unrealsourabh" target="_blank" rel="noopener">@unreal<br>sourabh</a></h2>
+    <p class="rv">Instagram · Goa, India</p>
+  </section>
+</main>
+
+<footer><span>© 2026 Sourabh Manerikar</span><span>Shot in Goa</span></footer>
+
+<script>
+// Star trails: stars rotate around a pole, leaving arcs
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+let W, H, stars = [], mx = 0, my = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight;
+  const n = Math.min(700, Math.floor(W*H/3500));
+  stars = Array.from({length:n}, () => ({ r: Math.random()*Math.hypot(W,H)*0.95, a: Math.random()*Math.PI*2, s: Math.random()*1.4+.3, hue: Math.random()<.15 ? 200 : (Math.random()<.2 ? 30 : 45) })); }
+size(); addEventListener('resize', size);
+addEventListener('pointermove', e => { mx = (e.clientX/W-.5); my = (e.clientY/H-.5); });
+let scrollSpeed = 0, lastY = scrollY;
+function frame(){
+  const dy = scrollY - lastY; lastY = scrollY; scrollSpeed += (Math.abs(dy)*0.00025 - scrollSpeed)*0.1;
+  cx.fillStyle = 'rgba(4,5,10,' + (reduce?1:0.07) + ')'; cx.fillRect(0,0,W,H);
+  const px = W*(0.7 + mx*0.06), py = H*(0.1 + my*0.06);
+  const speed = 0.0008 + scrollSpeed;
+  for (const s of stars){
+    const a0 = s.a; s.a += speed * (0.4 + s.s*0.5);
+    const x0 = px + Math.cos(a0)*s.r, y0 = py + Math.sin(a0)*s.r;
+    const x1 = px + Math.cos(s.a)*s.r, y1 = py + Math.sin(s.a)*s.r;
+    if (x1<-50||x1>W+50||y1<-50||y1>H+50) continue;
+    cx.strokeStyle = 'hsla(' + s.hue + ',80%,' + (65+s.s*12) + '%,' + (0.35+s.s*0.3) + ')';
+    cx.lineWidth = s.s*0.9; cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x1,y1); cx.stroke();
+  }
+  if (!reduce) requestAnimationFrame(frame);
+}
+frame();
+
+// Cursor moon
+const cur = document.getElementById('cursor');
+addEventListener('pointermove', e => { cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px'; });
+document.querySelectorAll('a,.card').forEach(el => { el.addEventListener('pointerenter', () => cur.classList.add('big')); el.addEventListener('pointerleave', () => cur.classList.remove('big')); });
+
+// 3D tilt
+document.querySelectorAll('.card').forEach(c => {
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+    c.style.transform = 'perspective(900px) rotateY(' + (x*14) + 'deg) rotateX(' + (-y*14) + 'deg) scale(1.02)'; });
+  c.addEventListener('pointerleave', () => c.style.transform = '');
+});
+
+// Reveal + counters
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in');
+  e.target.querySelectorAll('[data-n]').forEach(b => { const t = +b.dataset.n, s = b.dataset.s||''; let v = 0; const step = () => { v += Math.max(1, t/50); if (v >= t){ b.textContent = t+s; } else { b.textContent = Math.floor(v)+s; requestAnimationFrame(step); } }; step(); });
+  io.unobserve(e.target); } }), {threshold:.15});
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
