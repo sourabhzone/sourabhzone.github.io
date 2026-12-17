@@ -48,7 +48,7 @@
   .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid rgba(244,241,234,.25); padding:2vh 0; background:rgba(4,5,10,.6); backdrop-filter:blur(6px); transform:rotate(-2deg) scale(1.05); margin:6vh 0; }
   .marquee.rev { transform:rotate(1.5deg) scale(1.05); background:var(--moon); color:#000; border-color:#000; }
   .marquee div { display:inline-block; animation:scroll 22s linear infinite; font-size:clamp(2rem,6vw,5rem); font-weight:900; text-transform:uppercase; letter-spacing:-.02em; }
-  .marquee.rev div { animation-direction:reverse; animation-duration:30s; }
+  .marquee.rev div { animation-duration:30s; }
   .marquee span { margin:0 2vw; } .marquee span.o { -webkit-text-stroke:2px currentColor; color:transparent; }
   @keyframes scroll { to{transform:translateX(-50%)} }
 
@@ -111,7 +111,7 @@
 
 <header>
   <a class="logo" href="#top">S. Manerikar</a>
-  <nav><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav><a href="#work">Work</a><a href="#contact">Contact</a></nav>
 </header>
 
 <main id="top">
@@ -147,18 +147,6 @@
     <span>What a day to be unreal</span><span class="o">What a day to be unreal</span><span>What a day to be unreal</span><span class="o">What a day to be unreal</span>
   </div></div>
 
-  <section id="about" class="about">
-    <div class="big rv">Chasing <b>light</b><br>from Goa.</div>
-    <div class="rv">
-      <p>I'm Sourabh, a photographer who lives for the last orange minutes of a sunset, long exposures under a dark sky, and the quiet between two moments at a wedding.</p>
-      <p>Shastra uthao Parth. Selenophile.</p>
-      <div class="counters">
-        <div><b data-n="300" data-s="+">0</b>Posts</div>
-        <div><b data-n="1">0</b>Home: Goa</div>
-        <div><b data-n="100" data-s="%">0</b>Unreal</div>
-      </div>
-    </div>
-  </section>
 
   <section id="contact" class="contact">
     <p class="label rv">( 02 ) Say hello</p>
