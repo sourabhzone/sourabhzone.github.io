@@ -361,7 +361,7 @@ function openCat(cat, files){
   document.getElementById('lbM').textContent = (cat.subtitle||'') + (files.length ? ' · ' + files.length + ' photo' + (files.length>1?'s':'') : '');
   const box = document.getElementById('lbP'); box.innerHTML = '';
   current = files.map(f => url(cat.id,f));
-  if (!files.length){ box.innerHTML = '<p class="empty">No photos here yet. Add image files to the folder <b>images/' + cat.id + '/</b> in the GitHub repo and they will appear here.</p>'; }
+  if (!files.length){ box.innerHTML = '<p class="empty">New photos coming soon.</p>'; }
   current.forEach((src,i) => { const im = new Image(); im.loading='lazy'; im.alt = cat.title.replace('|',' ') + ' ' + (i+1); im.onload = () => im.classList.add('ok'); im.src = src; im.onclick = () => showBig(i); hover(im); box.appendChild(im); });
   lb.classList.add('open'); lb.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
