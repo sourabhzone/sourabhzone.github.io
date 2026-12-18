@@ -175,6 +175,18 @@
     .cta{margin-top:2.4vh;padding:11px 20px}
     .hero-shade{background:linear-gradient(rgba(4,5,10,.4),transparent 28%,transparent 40%,rgba(4,5,10,.9) 78%)}
   }
+
+  /* LIKES */
+  body { touch-action:manipulation; }
+  #likePill { position:fixed; right:18px; bottom:18px; z-index:60; display:flex; align-items:center; gap:8px; padding:10px 16px; border-radius:99px; border:1px solid rgba(255,255,255,.28); background:rgba(4,5,10,.55); backdrop-filter:blur(8px); color:var(--fg); font:inherit; font-size:.85rem; letter-spacing:.08em; transition:transform .2s, color .3s, border-color .3s; }
+  #likePill:hover { transform:scale(1.06); }
+  #likePill.liked { color:#ff4d6d; border-color:#ff4d6d; }
+  #likePill.pop svg { animation:pop .5s; }
+  @keyframes pop { 30%{transform:scale(1.6)} 100%{transform:scale(1)} }
+  #likeHint { position:fixed; left:50%; bottom:74px; z-index:60; transform:translate(-50%,10px); padding:9px 18px; border-radius:99px; background:rgba(4,5,10,.7); border:1px solid rgba(255,255,255,.2); font-size:.75rem; letter-spacing:.15em; text-transform:uppercase; opacity:0; pointer-events:none; transition:opacity .6s, transform .6s; white-space:nowrap; }
+  #likeHint.show { opacity:1; transform:translate(-50%,0); }
+  .heart { position:fixed; z-index:200; width:90px; height:90px; margin:-45px 0 0 -45px; pointer-events:none; color:#ff4d6d; filter:drop-shadow(0 6px 24px rgba(255,77,109,.7)); animation:heart .95s ease-out forwards; }
+  @keyframes heart { 0%{transform:scale(.2) rotate(-12deg);opacity:0} 20%{transform:scale(1.2) rotate(6deg);opacity:1} 40%{transform:scale(1) rotate(0)} 100%{transform:translateY(-120px) scale(1.1);opacity:0} }
 </style>
 </head>
 <body>
@@ -230,6 +242,8 @@
 <div id="lb"><button class="close" id="lbClose">Close</button><h3 id="lbT"></h3><p class="meta" id="lbM"></p><div class="pics" id="lbP"></div></div>
 <div id="big"><button class="prev">&#8592;</button><img alt=""><button class="next">&#8594;</button></div>
 
+<button id="likePill" type="button" aria-label="Like this portfolio"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.8 5 6.1 5c2 0 3.3 1 3.9 2.2h.0C10.6 6 11.9 5 13.9 5c3.3 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg><span id="likeN">&nbsp;</span></button>
+<div id="likeHint">Double tap anywhere to like</div>
 <div id="vp"><button class="vclose">Close</button></div>
 
 <footer><span>© 2026 Sourabh Manerikar</span><span>Shot in Goa</span></footer>
@@ -404,10 +418,46 @@ async function buildVideos(files){
   });
 }
 
+// ---- Likes: double tap / double click anywhere to like --------------------
+// The shared count lives in the Apps Script (drive.scriptUrl in categories.json).
+// Each visitor can add one like; the browser remembers that they already did.
+const likePill = document.getElementById('likePill'), likeN = document.getElementById('likeN'), likeHint = document.getElementById('likeHint');
+let likeCount = null, likeUrl = null, liked = localStorage.getItem('liked') === '1';
+const paintLikes = () => { likePill.classList.toggle('liked', liked); likeN.textContent = likeCount === null ? '' : likeCount.toLocaleString(); likePill.style.display = (likeCount === null && !liked) ? 'none' : 'flex'; };
+function burst(x, y){
+  const h = document.createElement('div'); h.className = 'heart'; h.style.left = x + 'px'; h.style.top = y + 'px';
+  h.innerHTML = '<svg viewBox="0 0 24 24" width="90" height="90"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.8 5 6.1 5c2 0 3.3 1 3.9 2.2C10.6 6 11.9 5 13.9 5c3.3 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+  document.body.appendChild(h); setTimeout(() => h.remove(), 1000);
+}
+async function likeIt(x, y){
+  burst(x, y); likePill.classList.add('pop'); setTimeout(() => likePill.classList.remove('pop'), 600);
+  if (liked) return;
+  liked = true; localStorage.setItem('liked', '1'); if (likeCount !== null) likeCount++; paintLikes();
+  if (!likeUrl) return;
+  try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=like').then(r => r.json()); if (typeof j.likes === 'number'){ likeCount = j.likes; paintLikes(); } } catch(e){}
+}
+const skip = t => t.closest('a,button,input,textarea,select,video,iframe,#likePill');
+let lastTap = {t:0, x:0, y:0};
+addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse' || skip(e.target)) return;
+  const now = Date.now();
+  if (now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){ lastTap.t = 0; likeIt(e.clientX, e.clientY); }
+  else lastTap = {t:now, x:e.clientX, y:e.clientY};
+});
+addEventListener('dblclick', e => { if (!skip(e.target)) likeIt(e.clientX, e.clientY); });
+likePill.addEventListener('click', () => { const r = likePill.getBoundingClientRect(); likeIt(r.left + r.width/2, r.top - 20); });
+hover(likePill);
+function showHint(){ if (localStorage.getItem('hinted') || liked) return; localStorage.setItem('hinted','1'); setTimeout(() => { likeHint.classList.add('show'); setTimeout(() => likeHint.classList.remove('show'), 4200); }, 2500); }
+async function initLikes(cfg){
+  likeUrl = cfg.drive && cfg.drive.scriptUrl; paintLikes(); showHint(); if (!likeUrl) return;
+  try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=likes').then(r => r.json()); if (typeof j.likes === 'number'){ likeCount = j.likes; paintLikes(); } } catch(e){}
+}
+
 (async () => {
   const cfg = await fetch('categories.json').then(r => r.json());
   let photos = {}; try { photos = await listPhotos(cfg.branch || 'main'); } catch(e){}
   try { const dp = await listDrive(cfg.drive); for (const id in dp) photos[id] = (photos[id] || []).concat(dp[id]); } catch(e){}
+  initLikes(cfg);
   buildVideos(photos.__v || []);
   const mq = document.getElementById('mq1t'); let row = '';
   cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });

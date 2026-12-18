@@ -61,3 +61,7 @@ The big photo on the landing screen is `images/hero.jpg`. Replace that file (kee
 A Drive folder called **Portfolio Images** has one sub-folder per category, named exactly like the folders in `images/` (`concerts`, `vehicles`, `portraits`, `landscapes`, `star-trails`, `sunsets`, `aerials`, `golden-hour`, `weddings`).
 
 Connect it either with a free Apps Script link (`drive.scriptUrl`, using `drive-script.gs` in this repo, no Google Cloud account needed) or with a Google API key (`drive.apiKey`). Once one of them is filled in and the Drive folder is shared as "Anyone with the link", every photo you drop in a sub-folder appears on the site in that category, and disappears when you delete it. Drive photos are shown together with the ones in this repo. To pick a cover from Drive, name the file starting with `cover` or put its exact file name in `categories.json`.
+
+## Likes
+
+Visitors can double tap (or double click) anywhere on the site to like it, or tap the heart in the corner. The count is shared by everyone and stored in the Apps Script (`drive-script.gs`), so that script must be deployed with **Who has access: Anyone**. Each browser can add one like. To reset the count, open the script's Project settings and edit the `likes` script property.
