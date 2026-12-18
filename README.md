@@ -64,4 +64,4 @@ Connect it either with a free Apps Script link (`drive.scriptUrl`, using `drive-
 
 ## Likes
 
-Visitors can double tap (or double click) anywhere on the site to like it, or tap the heart in the corner. The count is shared by everyone and stored in the Apps Script (`drive-script.gs`), so that script must be deployed with **Who has access: Anyone**. Each browser can add one like. To reset the count, open the script's Project settings and edit the `likes` script property.
+Visitors can double tap (or double click) anywhere on the site to like it, or tap the heart in the corner. The count is shared by everyone and stored in the Apps Script (`drive-script.gs`), so that script must be deployed with **Who has access: Anyone**. Inside a category gallery, double tapping a photo likes that photo instead, and every photo shows its own count in the bottom-right corner. Each browser can add one like per photo and one for the site. To reset the counts, open the script's Project settings and edit the `likes` (site) or `k_...` (photos) script properties.

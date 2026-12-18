@@ -3,8 +3,10 @@
 const ROOT_FOLDER_ID = '1vU0BiIACbynTXN-qQPvg3dHDYUzxEFv9';
 
 function doGet(e) {
-  const action = e && e.parameter && e.parameter.action;
-  if (action === 'like' || action === 'likes') return likes_(action === 'like');
+  const p = (e && e.parameter) || {};
+  const action = p.action;
+  if (action === 'all') return allLikes_();
+  if (action === 'like' || action === 'likes') return likes_(action === 'like', p.key);
   const out = {};
   const folders = DriveApp.getFolderById(ROOT_FOLDER_ID).getFolders();
   while (folders.hasNext()) {
@@ -19,14 +21,25 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Like counter: ?action=likes reads the number, ?action=like adds one.
-function likes_(add) {
+// Like counters. Without a key it is the whole-site counter; with a key it is one photo.
+//   ?action=likes            read the site count        ?action=like            add one to the site
+//   ?action=likes&key=ID     read one photo's count     ?action=like&key=ID     add one to that photo
+//   ?action=all              read every photo's count
+function propName_(key) { return key ? 'k_' + String(key).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40) : 'likes'; }
+
+function likes_(add, key) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const props = PropertiesService.getScriptProperties();
-    let n = Number(props.getProperty('likes') || 0);
-    if (add) { n++; props.setProperty('likes', String(n)); }
+    const props = PropertiesService.getScriptProperties(), name = propName_(key);
+    let n = Number(props.getProperty(name) || 0);
+    if (add) { n++; props.setProperty(name, String(n)); }
     return ContentService.createTextOutput(JSON.stringify({ likes: n })).setMimeType(ContentService.MimeType.JSON);
   } finally { lock.releaseLock(); }
+}
+
+function allLikes_() {
+  const all = PropertiesService.getScriptProperties().getProperties(), counts = {};
+  Object.keys(all).forEach(k => { if (k.indexOf('k_') === 0) counts[k.slice(2)] = Number(all[k]); });
+  return ContentService.createTextOutput(JSON.stringify({ counts: counts })).setMimeType(ContentService.MimeType.JSON);
 }

@@ -187,6 +187,13 @@
   #likeHint.show { opacity:1; transform:translate(-50%,0); }
   .heart { position:fixed; z-index:200; width:90px; height:90px; margin:-45px 0 0 -45px; pointer-events:none; color:#ff4d6d; filter:drop-shadow(0 6px 24px rgba(255,77,109,.7)); animation:heart .95s ease-out forwards; }
   @keyframes heart { 0%{transform:scale(.2) rotate(-12deg);opacity:0} 20%{transform:scale(1.2) rotate(6deg);opacity:1} 40%{transform:scale(1) rotate(0)} 100%{transform:translateY(-120px) scale(1.1);opacity:0} }
+
+  #lb .pics .pic { position:relative; break-inside:avoid; margin-bottom:14px; }
+  #lb .pics .pic img { margin-bottom:0; display:block; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .plike { position:absolute; right:10px; bottom:10px; display:none; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid rgba(255,255,255,.35); background:rgba(4,5,10,.55); backdrop-filter:blur(6px); color:#fff; font:inherit; font-size:.8rem; letter-spacing:.05em; }
+  .plike svg { width:16px; height:16px; }
+  .plike.on { display:flex; } .plike.liked { color:#ff4d6d; border-color:#ff4d6d; }
+  .plike.pop svg { animation:pop .5s; }
 </style>
 </head>
 <body>
@@ -358,11 +365,15 @@ let current = [], bi = 0;
 
 function openCat(cat, files){
   document.getElementById('lbT').innerHTML = cat.title.split('|').join('<br>');
-  document.getElementById('lbM').textContent = (cat.subtitle||'') + (files.length ? ' · ' + files.length + ' photo' + (files.length>1?'s':'') : '');
+  document.getElementById('lbM').textContent = (cat.subtitle||'') + (files.length ? ' · ' + files.length + ' photo' + (files.length>1?'s':'') + ' · double tap a photo to like it' : '');
   const box = document.getElementById('lbP'); box.innerHTML = '';
   current = files.map(f => url(cat.id,f));
   if (!files.length){ box.innerHTML = '<p class="empty">New photos coming soon.</p>'; }
-  current.forEach((src,i) => { const im = new Image(); im.loading='lazy'; im.alt = cat.title.replace('|',' ') + ' ' + (i+1); im.onload = () => im.classList.add('ok'); im.src = src; im.onclick = () => showBig(i); hover(im); box.appendChild(im); });
+  current.forEach((src,i) => { const wrap = document.createElement('div'); wrap.className = 'pic'; const k = photoKey(cat.id, files[i]); wrap.dataset.k = k;
+    const im = new Image(); im.loading='lazy'; im.draggable = false; im.alt = cat.title.replace('|',' ') + ' ' + (i+1); im.onload = () => im.classList.add('ok'); im.src = src;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'plike'; b.setAttribute('aria-label','Like this photo'); b.innerHTML = HEART + '<span></span>'; paintPhoto(b, k);
+    b.addEventListener('click', e => { e.stopPropagation(); const r = b.getBoundingClientRect(); likePhoto(k, r.left + r.width/2, r.top - 10, b); });
+    hover(b); wrap.append(im, b); box.appendChild(wrap); });
   lb.classList.add('open'); lb.scrollTop = 0; document.body.style.overflow = 'hidden';
 }
 function showBig(i){ bi = (i+current.length)%current.length; bigImg.src = current[bi]; big.classList.add('open'); }
@@ -437,27 +448,45 @@ async function likeIt(x, y){
   try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=like').then(r => r.json()); if (typeof j.likes === 'number'){ likeCount = j.likes; paintLikes(); } } catch(e){}
 }
 const skip = t => t.closest('a,button,input,textarea,select,video,iframe,#likePill');
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.8 5 6.1 5c2 0 3.3 1 3.9 2.2C10.6 6 11.9 5 13.9 5c3.3 0 5.2 3.4 3.7 6.8C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+// per-photo likes: counts come from the Apps Script as { counts: { <photo key>: n } }
+let photoLikes = null, myPhotoLikes = {};
+try { myPhotoLikes = JSON.parse(localStorage.getItem('pl') || '{}'); } catch(e){}
+function photoKey(cid, name){ const t = cid + '/' + name; let a = 5381, b = 52711; for (let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a = ((a << 5) + a + c) >>> 0; b = ((b << 5) ^ b ^ c) >>> 0; } return 'p' + a.toString(36) + b.toString(36); }
+function paintPhoto(btn, k){ const have = photoLikes !== null; btn.classList.toggle('on', have || !!myPhotoLikes[k]); btn.classList.toggle('liked', !!myPhotoLikes[k]); btn.querySelector('span').textContent = have ? (photoLikes[k] || 0).toLocaleString() : ''; }
+async function likePhoto(k, x, y, btn){
+  burst(x, y); const pill = btn || document.querySelector('.pic[data-k="' + k + '"] .plike'); if (pill){ pill.classList.add('pop'); setTimeout(() => pill.classList.remove('pop'), 600); }
+  if (myPhotoLikes[k]) return;
+  myPhotoLikes[k] = 1; try { localStorage.setItem('pl', JSON.stringify(myPhotoLikes)); } catch(e){}
+  if (photoLikes !== null) photoLikes[k] = (photoLikes[k] || 0) + 1;
+  document.querySelectorAll('.pic[data-k="' + k + '"] .plike').forEach(b => paintPhoto(b, k));
+  if (!likeUrl) return;
+  try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=like&key=' + encodeURIComponent(k)).then(r => r.json()); if (typeof j.likes === 'number' && photoLikes !== null){ photoLikes[k] = j.likes; document.querySelectorAll('.pic[data-k="' + k + '"] .plike').forEach(b => paintPhoto(b, k)); } } catch(e){}
+}
+// double tap / double click: on a photo in the gallery it likes that photo, anywhere else it likes the site
+function doubleAction(x, y, target){ const pic = target.closest && target.closest('.pic'); if (pic) likePhoto(pic.dataset.k, x, y); else likeIt(x, y); }
 let lastTap = {t:0, x:0, y:0};
 addEventListener('pointerup', e => {
   if (e.pointerType === 'mouse' || skip(e.target)) return;
   const now = Date.now();
-  if (now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){ lastTap.t = 0; likeIt(e.clientX, e.clientY); }
+  if (now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){ lastTap.t = 0; doubleAction(e.clientX, e.clientY, e.target); }
   else lastTap = {t:now, x:e.clientX, y:e.clientY};
 });
-addEventListener('dblclick', e => { if (!skip(e.target)) likeIt(e.clientX, e.clientY); });
+addEventListener('dblclick', e => { if (!skip(e.target)) doubleAction(e.clientX, e.clientY, e.target); });
 likePill.addEventListener('click', () => { const r = likePill.getBoundingClientRect(); likeIt(r.left + r.width/2, r.top - 20); });
 hover(likePill);
 function showHint(){ if (localStorage.getItem('hinted') || liked) return; localStorage.setItem('hinted','1'); setTimeout(() => { likeHint.classList.add('show'); setTimeout(() => likeHint.classList.remove('show'), 4200); }, 2500); }
 async function initLikes(cfg){
   likeUrl = cfg.drive && cfg.drive.scriptUrl; paintLikes(); showHint(); if (!likeUrl) return;
   try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=likes').then(r => r.json()); if (typeof j.likes === 'number'){ likeCount = j.likes; paintLikes(); } } catch(e){}
+  try { const j = await fetch(likeUrl + (likeUrl.includes('?') ? '&' : '?') + 'action=all').then(r => r.json()); if (j && j.counts && typeof j.counts === 'object') photoLikes = j.counts; } catch(e){}
 }
 
 (async () => {
   const cfg = await fetch('categories.json').then(r => r.json());
   let photos = {}; try { photos = await listPhotos(cfg.branch || 'main'); } catch(e){}
   try { const dp = await listDrive(cfg.drive); for (const id in dp) photos[id] = (photos[id] || []).concat(dp[id]); } catch(e){}
-  initLikes(cfg);
+  await initLikes(cfg);
   buildVideos(photos.__v || []);
   const mq = document.getElementById('mq1t'); let row = '';
   cfg.categories.forEach((cat,i) => { row += '<a class="o" href="#work" data-i="' + i + '">' + (cat.label || cat.title.split('|').join(' ')) + '</a>'; });
