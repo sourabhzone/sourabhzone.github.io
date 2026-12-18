@@ -334,7 +334,7 @@ async function listDrive(d){
   const out = {}; if (!d) return out;
   if (d.scriptUrl){   // free route: a Google Apps Script web app that lists the folder
     const j = await fetch(d.scriptUrl).then(r => r.json());
-    for (const cid in j){ (j[cid] || []).forEach(f => { (out[cid] = out[cid] || []).push(f.name); driveSrc[cid + '/' + f.name] = 'https://lh3.googleusercontent.com/d/' + f.id + '=w2000'; }); out[cid].sort(nat); }
+    for (const cid in j){ (j[cid] || []).forEach(f => { (out[cid] = out[cid] || []).push(f.name); driveSrc[cid + '/' + f.name] = 'https://lh3.googleusercontent.com/d/' + f.id + '=w2000'; }); if (out[cid]) out[cid].sort(nat); }
     return out;
   }
   if (!d.folderId || !d.apiKey) return out;
