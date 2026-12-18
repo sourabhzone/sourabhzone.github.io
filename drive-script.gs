@@ -24,7 +24,7 @@ function doGet(e) {
 // Like counters. Without a key it is the whole-site counter; with a key it is one photo.
 //   ?action=likes            read the site count        ?action=like            add one to the site
 //   ?action=likes&key=ID     read one photo's count     ?action=like&key=ID     add one to that photo
-//   ?action=all              read every photo's count
+//   ?action=all              read the site count and every photo's count in one call
 function propName_(key) { return key ? 'k_' + String(key).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40) : 'likes'; }
 
 function likes_(add, key) {
@@ -41,5 +41,6 @@ function likes_(add, key) {
 function allLikes_() {
   const all = PropertiesService.getScriptProperties().getProperties(), counts = {};
   Object.keys(all).forEach(k => { if (k.indexOf('k_') === 0) counts[k.slice(2)] = Number(all[k]); });
-  return ContentService.createTextOutput(JSON.stringify({ counts: counts })).setMimeType(ContentService.MimeType.JSON);
+  const site = Number(PropertiesService.getScriptProperties().getProperty('likes') || 0);
+  return ContentService.createTextOutput(JSON.stringify({ likes: site, counts: counts })).setMimeType(ContentService.MimeType.JSON);
 }
